@@ -1,0 +1,9 @@
+[
+  {
+    "id": "01-bigram",
+    "number": "01",
+    "title": "The bigram language model",
+    "summary": "A language model is a probability table. Build it by counting, then by gradient descent.",
+    "files": ["bigram.py"]
+  }
+]

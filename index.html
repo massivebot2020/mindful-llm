@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindful LLM — building a language model from scratch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css" id="hl-dark" disabled>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64;
+    --line: #e7e4dc; --accent: #2f5d50; --accent-soft: #e6efeb; --code-bg: #f6f5f1;
+    --serif: "Source Serif 4", Georgia, serif;
+    --sans: "Inter", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141513; --panel: #1b1c1a; --ink: #e8e6df; --muted: #9a988f;
+      --line: #2c2d2a; --accent: #8cc4b0; --accent-soft: #1f2e29; --code-bg: #1f201d;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: var(--sans); font-size: 16px; line-height: 1.6; }
+  a { color: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+  aside {
+    border-right: 1px solid var(--line); padding: 28px 20px; position: sticky; top: 0;
+    height: 100vh; overflow-y: auto; background: var(--panel);
+  }
+  .brand { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; margin: 0 0 4px; }
+  .brand a { color: var(--ink); text-decoration: none; }
+  .tagline { color: var(--muted); font-size: .85rem; margin: 0 0 28px; }
+  .nav-label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  nav a {
+    display: flex; gap: 10px; padding: 9px 10px; border-radius: 8px; text-decoration: none;
+    color: var(--ink); font-size: .92rem; margin-bottom: 2px;
+  }
+  nav a:hover { background: var(--accent-soft); }
+  nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  nav .num { font-family: var(--mono); color: var(--muted); font-size: .8rem; padding-top: 2px; }
+  nav a.active .num { color: var(--accent); }
+  .side-foot { margin-top: 28px; font-size: .82rem; color: var(--muted); }
+
+  main { padding: 48px 56px 96px; max-width: 980px; width: 100%; }
+  .crumb { font-family: var(--mono); font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+  .prose h1 { font-family: var(--serif); font-size: 2.3rem; line-height: 1.15; margin: 0 0 18px; font-weight: 600; }
+  .prose h2 { font-family: var(--serif); font-size: 1.45rem; margin: 40px 0 12px; font-weight: 600; }
+  .prose h3 { font-size: 1.05rem; margin: 28px 0 8px; }
+  .prose p, .prose li { max-width: 68ch; }
+  .prose code { font-family: var(--mono); font-size: .86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .prose pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
+  .prose pre code { background: none; padding: 0; }
+  .prose table { border-collapse: collapse; margin: 16px 0; font-size: .93rem; }
+  .prose th, .prose td { border-bottom: 1px solid var(--line); padding: 8px 14px 8px 0; text-align: left; vertical-align: top; }
+  .prose th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+
+  .file { margin-top: 44px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  .file-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 14px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: .85rem;
+  }
+  .file-head .actions { display: flex; gap: 8px; }
+  .btn {
+    font-family: var(--sans); font-size: .8rem; border: 1px solid var(--line); background: var(--bg);
+    color: var(--ink); padding: 4px 10px; border-radius: 6px; cursor: pointer; text-decoration: none;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .code-wrap { overflow-x: auto; max-height: 78vh; overflow-y: auto; }
+  table.code { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: .84rem; line-height: 1.55; }
+  table.code td { padding: 0 14px; white-space: pre; vertical-align: top; }
+  table.code td.ln {
+    width: 1%; text-align: right; color: var(--muted); user-select: none; opacity: .6;
+    border-right: 1px solid var(--line); padding-right: 12px;
+  }
+  table.code tr:first-child td { padding-top: 12px; }
+  table.code tr:last-child td { padding-bottom: 12px; }
+  table.code .hljs { background: none; padding: 0; }
+  .comment-line td.src { background: var(--accent-soft); }
+
+  .empty, .error { color: var(--muted); }
+  .menu-btn { display: none; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main { padding: 28px 20px 72px; }
+    .prose h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <p class="brand"><a href="#/">Mindful LLM</a></p>
+    <p class="tagline">Building a language model from scratch, one lesson at a time.</p>
+    <p class="nav-label">Lessons</p>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <a id="gh-link" href="#" target="_blank" rel="noopener">Source on GitHub ↗</a>
+    </div>
+  </aside>
+  <main id="main"><p class="empty">Loading…</p></main>
+</div>
+
+<script>
+// ---- Config -------------------------------------------------------------
+// The site reads lesson files from the same place it is served from, so every
+// push to the repository updates the site automatically.
+const REPO = "massivebot2020/mindful-llm";
+const BRANCH = "main";
+document.getElementById("gh-link").href = `https://github.com/${REPO}`;
+
+// Highlight theme follows the system light/dark setting
+const dark = window.matchMedia("(prefers-color-scheme: dark)");
+const syncTheme = () => {
+  document.getElementById("hl-dark").disabled = !dark.matches;
+  document.getElementById("hl-light").disabled = dark.matches;
+};
+syncTheme(); dark.addEventListener("change", syncTheme);
+
+let LESSONS = [];
+const main = document.getElementById("main");
+const nav = document.getElementById("nav");
+const bust = () => `?v=${Date.now()}`;   // always show the latest push
+
+async function fetchText(path) {
+  const r = await fetch(path + bust());
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.text();
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// Turn repo-relative links like "01-bigram/" into in-site routes
+function rewriteLinks(root, base) {
+  root.querySelectorAll("a[href]").forEach(a => {
+    const href = a.getAttribute("href");
+    if (/^(https?:|mailto:|#)/.test(href)) { a.target = "_blank"; a.rel = "noopener"; return; }
+    const id = href.replace(/^\.\//, "").replace(/\/$/, "");
+    if (LESSONS.some(l => l.id === id)) a.href = `#/${id}`;
+    else a.href = `https://github.com/${REPO}/blob/${BRANCH}/${base}${href}`;
+  });
+}
+
+function renderCode(source, lang) {
+  const highlighted = hljs.highlight(source, { language: lang, ignoreIllegals: true }).value;
+  // Split highlighted HTML into lines while keeping open spans balanced
+  const lines = []; let open = []; let cur = "";
+  const tokens = highlighted.split(/(<span[^>]*>|<\/span>|\n)/);
+  for (const t of tokens) {
+    if (t === "\n") { cur += "</span>".repeat(open.length); lines.push(cur); cur = open.join(""); }
+    else if (t.startsWith("<span")) { open.push(t); cur += t; }
+    else if (t === "</span>") { open.pop(); cur += t; }
+    else cur += t;
+  }
+  lines.push(cur);
+  if (lines.length && lines[lines.length - 1] === "") lines.pop();
+  return `<table class="code hljs"><tbody>` + lines.map((l, i) =>
+    `<tr id="L${i + 1}"><td class="ln">${i + 1}</td><td class="src">${l || " "}</td></tr>`
+  ).join("") + `</tbody></table>`;
+}
+
+function setActive(id) {
+  nav.querySelectorAll("a").forEach(a => a.classList.toggle("active", a.dataset.id === id));
+}
+
+async function showHome() {
+  setActive(null);
+  try {
+    const md = await fetchText("README.md");
+    main.innerHTML = `<article class="prose">${marked.parse(md)}</article>`;
+    rewriteLinks(main, "");
+  } catch (e) { main.innerHTML = `<p class="error">Could not load README: ${escapeHtml(e.message)}</p>`; }
+  window.scrollTo(0, 0);
+}
+
+async function showLesson(id) {
+  const lesson = LESSONS.find(l => l.id === id);
+  if (!lesson) return showHome();
+  setActive(id);
+  main.innerHTML = `<p class="empty">Loading lesson ${lesson.number}…</p>`;
+  try {
+    const md = await fetchText(`${id}/README.md`);
+    let html = `<div class="crumb">Lesson ${lesson.number}</div><article class="prose">${marked.parse(md)}</article>`;
+    for (const f of lesson.files) {
+      const src = await fetchText(`${id}/${f}`);
+      const lang = f.endsWith(".py") ? "python" : "plaintext";
+      html += `
+        <section class="file">
+          <div class="file-head">
+            <span>${id}/${f}</span>
+            <span class="actions">
+              <button class="btn" data-copy="${id}/${f}">Copy</button>
+              <a class="btn" href="https://github.com/${REPO}/blob/${BRANCH}/${id}/${f}" target="_blank" rel="noopener">GitHub ↗</a>
+            </span>
+          </div>
+          <div class="code-wrap">${renderCode(src, lang)}</div>
+        </section>`;
+      window.__src = window.__src || {}; window.__src[`${id}/${f}`] = src;
+    }
+    main.innerHTML = html;
+    rewriteLinks(main.querySelector(".prose"), `${id}/`);
+    main.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(window.__src[b.dataset.copy]);
+      b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500);
+    }));
+  } catch (e) { main.innerHTML = `<p class="error">Could not load lesson: ${escapeHtml(e.message)}</p>`; }
+  window.scrollTo(0, 0);
+}
+
+function route() {
+  const id = location.hash.replace(/^#\/?/, "");
+  id ? showLesson(id) : showHome();
+}
+
+(async () => {
+  try { LESSONS = JSON.parse(await fetchText("lessons.json")); }
+  catch (e) { LESSONS = []; }
+  nav.innerHTML = LESSONS.length
+    ? LESSONS.map(l => `<a href="#/${l.id}" data-id="${l.id}"><span class="num">${l.number}</span><span>${escapeHtml(l.title)}</span></a>`).join("")
+    : `<p class="empty">No lessons yet.</p>`;
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
