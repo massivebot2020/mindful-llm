@@ -2,6 +2,8 @@
 
 Building a GPT-style large language model step by step, from first principles, in plain PyTorch. A learning log by Santosh Roy.
 
+**Read the lessons online:** https://massivebot2020.github.io/mindful-llm/
+
 Each lesson is a self-contained folder: one runnable script plus notes.
 
 ## Lessons
