@@ -1,0 +1,49 @@
+Corpus: 1,115,394 characters
+Vocabulary: 65 characters -> "\n !$&',-.3:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+encode('Hello') = [20, 43, 50, 50, 53]
+
+=== Part A: bigram model by counting ===
+Uniform-guess loss  ln(V) = 4.1744
+Counting model loss (train) = 2.4546
+Counting model loss (val)   = 2.4819
+Most likely after 'q': 'u' (p = 0.90)
+
+Sample from the counting model:
+----------------------------------------
+Cprs an tcede.
+YEin, lanoul-see waindonse ate t,-bee wist ic wsoster; bea yonsenimser se ay g pourancey mou ber s LI'sl tem'ls tofr?
+
+KESod, IAg thorvere nonifit deanche
+Whatrerath; shan ise pls tode ish rithoo bsin henghimblyondisotinoes selyosen l'se ph POLURI af, ty V: gill.
+Shly a au a owe hotem
+
+=== Part B: bigram model as a neural network ===
+step     0  loss 4.6357
+step   400  loss 2.4836
+step   800  loss 2.4634
+step  1200  loss 2.4862
+step  1600  loss 2.4943
+step  2000  loss 2.4545
+Neural model loss (val) = 2.4958  (counting model: 2.4819)
+
+Sample from the neural model:
+----------------------------------------
+BULI,
+Mak g he lesh faif: ak dw icl;
+D br
+LI RYOFiken thighim: w titon fr caw long;
+Bxerare Riline: thelll, shovat odis.
+PO:
+KItlld prs th tt inwemyon your w w wh'thetw lde yr
+Plar fis.
+Of:
+HE:
+MPOULe ssuthansoke th lers ED wosoand F Pourared
+T:
+Eno malafare laves, m fr the the g heate bon ot celist
+
+Takeaway: both models converge to ~2.48 validation loss and produce Shakespeare-shaped
+gibberish. One character of context is not enough. Counting cannot scale
+beyond that (a 10-character context would need 65^10 table entries), but the
+neural approach can -> Lesson 02 adds context, then attention.
+

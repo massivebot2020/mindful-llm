@@ -82,7 +82,11 @@
   table.code tr:first-child td { padding-top: 12px; }
   table.code tr:last-child td { padding-bottom: 12px; }
   table.code .hljs { background: none; padding: 0; }
-  .comment-line td.src { background: var(--accent-soft); }
+  .output .file-head { background: #22231f; color: #cfd8cf; border-bottom-color: #33342f; }
+  .terminal {
+    margin: 0; padding: 14px 16px; background: #1a1b18; color: #d9e4d4; font-family: var(--mono);
+    font-size: .82rem; line-height: 1.55; overflow-x: auto; max-height: 70vh; overflow-y: auto; white-space: pre;
+  }
 
   .empty, .error { color: var(--muted); }
   .menu-btn { display: none; }
@@ -205,6 +209,14 @@ async function showLesson(id) {
           <div class="code-wrap">${renderCode(src, lang)}</div>
         </section>`;
       window.__src = window.__src || {}; window.__src[`${id}/${f}`] = src;
+    }
+    for (const o of (lesson.outputs || [])) {
+      const out = await fetchText(`${id}/${o.file}`);
+      html += `
+        <section class="file output">
+          <div class="file-head"><span>▶ ${escapeHtml(o.label)}</span></div>
+          <pre class="terminal">${escapeHtml(out)}</pre>
+        </section>`;
     }
     main.innerHTML = html;
     rewriteLinks(main.querySelector(".prose"), `${id}/`);

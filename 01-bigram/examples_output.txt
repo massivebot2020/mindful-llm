@@ -1,0 +1,33 @@
+Example 1 — Counting by hand on a tiny corpus
+  corpus: 'to be or not to be'
+  characters that follow 'o': {' ': 2, 'r': 1, 't': 1}
+    P(' ' | 'o') = 2/4 = 0.50
+    P('r' | 'o') = 1/4 = 0.25
+    P('t' | 'o') = 1/4 = 0.25
+
+Example 2 — What follows a given character in Shakespeare?
+  after 'T'  : 'h' 0.46, 'o' 0.14, 'E' 0.08, ':' 0.06, 'I' 0.06
+  after 'q'  : 'u' 0.90, 'd' 0.00, 'e' 0.00, 'f' 0.00, 'c' 0.00
+  after ' '  : 't' 0.14, 'a' 0.08, 's' 0.07, 'h' 0.07, 'm' 0.06
+  after '\n' : '\n' 0.18, 'T' 0.10, 'A' 0.09, 'W' 0.07, 'I' 0.06
+
+Example 3 — Scoring words: how plausible is each spelling?
+  'the'   log P =   -5.31   P = 5.0e-03
+  'thee'  log P =   -8.53   P = 2.0e-04
+  'king'  log P =  -11.96   P = 6.4e-06
+  'kxng'  log P =  -23.63   P = 5.5e-11
+  'qxz'   log P =  -23.66   P = 5.3e-11
+
+Example 4 — Why smoothing matters
+  validation pairs never seen in training: 187
+  validation loss without smoothing: inf
+  validation loss with +1 smoothing:  2.482
+
+Example 5 — The learning rate decides whether training works
+  lr =   1.0: loss at steps 0/200/1000/2000 = 4.75 -> 3.76 -> 2.95 -> 2.74   val = 2.748
+  lr =  50.0: loss at steps 0/200/1000/2000 = 4.75 -> 2.50 -> 2.47 -> 2.47   val = 2.497
+  lr = 200.0: loss at steps 0/200/1000/2000 = 4.75 -> 2.64 -> 2.70 -> 2.58   val = 2.721
+
+Example 6 — Greedy generation gets stuck in a loop
+  greedy from 'T': 'The the the the the the the the'
+  (sampling, as in bigram.py, avoids this by drawing at random)

@@ -4,7 +4,7 @@ Building a GPT-style large language model step by step, from first principles, i
 
 **Read the lessons online:** https://massivebot2020.github.io/mindful-llm/
 
-Each lesson is a self-contained folder: one runnable script plus notes.
+Each lesson is a self-contained folder with notes, a runnable script, worked examples with real numbers (`examples.py`), and the actual output of every script.
 
 ## Lessons
 
