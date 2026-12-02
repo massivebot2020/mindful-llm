@@ -103,7 +103,7 @@ T→h→e→space→t→h→e… is a cycle with nothing to break it. That's why
 
 ## Try this
 
-1. Score your own name with `log_prob(" santosh ")`. Is it more or less English-like than `king`?
+1. Score a name of your choice, e.g. `log_prob(" romeo ")`. Is it more or less English-like than `king`?
 2. Replace `+1` with `+0.01` in the smoothing. Does the validation loss go up or down?
 3. Train on a different text (any `.txt` file) and compare which characters follow `T`.
 

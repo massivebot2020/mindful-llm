@@ -15,7 +15,7 @@ Each lesson is a self-contained folder with notes, a runnable script, worked exa
 | 03 | The transformer block | Multi-head attention, MLP, residuals, layer norm | CPU / GPU |
 | 04 | A small GPT | Full model trained on Shakespeare | GPU |
 | 05 | Tokenization (BPE) | From characters to sub-word tokens | CPU |
-| 06 | Scaling up | Bigger data, mixed precision, checkpointing | GPU (RunPod) |
+| 06 | Scaling up | Bigger data, mixed precision, checkpointing | Rented cloud GPU |
 | 07 | Instruction tuning | From text-continuer to assistant | GPU |
 
 ## Setup
